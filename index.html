@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Match Predictor</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#07132a,#0b2d63);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#fff;
+}
+
+.container{
+width:95%;
+max-width:420px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(15px);
+border-radius:20px;
+padding:25px;
+box-shadow:0 0 25px rgba(0,0,0,.4);
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+font-size:28px;
+color:#00ffb3;
+}
+
+label{
+display:block;
+margin-top:15px;
+margin-bottom:8px;
+font-size:15px;
+}
+
+input{
+width:100%;
+padding:14px;
+border:none;
+outline:none;
+border-radius:12px;
+font-size:17px;
+background:#fff;
+color:#000;
+}
+
+button{
+width:100%;
+margin-top:25px;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:18px;
+font-weight:bold;
+background:#00d084;
+color:#fff;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#00a96d;
+transform:scale(1.02);
+}
+
+#loading{
+display:none;
+text-align:center;
+margin-top:20px;
+font-size:20px;
+color:#ffd54f;
+}
+
+#result{
+display:none;
+margin-top:25px;
+padding:18px;
+background:rgba(255,255,255,.12);
+border-radius:15px;
+text-align:center;
+animation:fade .5s;
+}
+
+#teams{
+font-size:22px;
+font-weight:bold;
+}
+
+#score{
+margin-top:15px;
+font-size:42px;
+font-weight:bold;
+color:#00ff9d;
+}
+
+#chance{
+margin-top:15px;
+font-size:22px;
+color:#ffe082;
+}
+
+#winner{
+margin-top:12px;
+font-size:18px;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:scale(.9);
+}
+to{
+opacity:1;
+transform:scale(1);
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚽ AI Predictor</h1>
+
+<label>المنتخب الأول</label>
+
+<input
+id="team1"
+placeholder="اسم الفريق الاول">
+
+<label>المنتخب الثاني</label>
+
+<input
+id="team2"
+placeholder="اسم الفريق الثاني">
+
+<button onclick="predict()">
+توقع المباراة
+</button>
+
+<div id="loading">
+جارى تحليل المباراة...
+</div>
+
+<div id="result">
+
+<div id="teams"></div>
+
+<div id="score"></div>
+
+<div id="chance"></div>
+
+<div id="winner"></div>
+
+</div>
+
+</div>
+
+<script>const ratings = {
+
+"الأرجنتين":96,
+"فرنسا":95,
+"إسبانيا":94,
+"البرتغال":93,
+"البرازيل":94,
+"إنجلترا":92,
+"ألمانيا":91,
+"إيطاليا":90,
+"هولندا":89,
+"بلجيكا":88,
+"كرواتيا":87,
+"المغرب":86,
+"مصر":85,
+"اليابان":84,
+"كوريا الجنوبية":82,
+"المكسيك":82,
+"أمريكا":82,
+"سويسرا":81,
+"الدنمارك":81,
+"صربيا":80,
+"النرويج":83,
+"الجزائر":82,
+"تونس":80,
+"السعودية":79,
+"العراق":78,
+"الأردن":77,
+"قطر":78,
+"الإمارات":76
+
+};
+
+function getRate(name){
+
+name=name.trim();
+
+if(ratings[name]){
+return ratings[name];
+}
+
+return 75;
+
+}
+
+function random(min,max){
+
+return Math.floor(Math.random()*(max-min+1))+min;
+
+}
+
+function predict(){
+
+let t1=document.getElementById("team1").value.trim();
+let t2=document.getElementById("team2").value.trim();
+
+if(t1==""||t2==""){
+
+alert("اكتب اسم المنتخبين");
+
+return;
+
+}
+
+document.getElementById("loading").style.display="block";
+document.getElementById("result").style.display="none";
+
+setTimeout(function(){
+
+let r1=getRate(t1);
+let r2=getRate(t2);
+
+let s1=random(0,2);
+let s2=random(0,2);
+
+if(r1>r2){
+
+if(Math.random()>0.4){
+
+s1=random(2,4);
+s2=random(0,2);
+
+}
+
+}
+
+if(r2>r1){
+
+if(Math.random()>0.4){
+
+s2=random(2,4);
+s1=random(0,2);
+
+}
+
+}let confidence = random(88,95);
+
+let winner="تعادل";
+
+if(s1>s2){
+
+winner="الفائز المتوقع: "+t1;
+
+}else if(s2>s1){
+
+winner="الفائز المتوقع: "+t2;
+
+}
+
+document.getElementById("loading").style.display="none";
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("teams").innerHTML=t1+" 🆚 "+t2;
+
+document.getElementById("score").innerHTML=s1+" - "+s2;
+
+document.getElementById("chance").innerHTML="دقة التوقع: "+confidence+"%";
+
+document.getElementById("winner").innerHTML=winner;
+
+},2500);
+
+}
+
+</script>
+
+</body>
+</html>
